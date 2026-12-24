@@ -405,6 +405,7 @@ quizmate-python-tutor/
 ├── README.md
 ├── requirements.txt
 ├── pyproject.toml          # Package settings: name, dependencies, pytest and ruff config
+├── .github/workflows/ci.yml # CI: lint, format check and offline tests on every pull request
 ├── config.yaml             # Model, embeddings, store, search k, summary length, memory limits, paths, API address
 ├── .env                    # Not committed: OPENAI_API_KEY (and LangSmith keys, if used)
 │
@@ -489,6 +490,16 @@ python -m quizmate.api.routes
 ```bash
 python -m pytest -m "not llm"
 ```
+
+Before you push, run the same checks CI runs. `ruff format .` fixes the layout for you; `ruff check --fix .` fixes what it safely can:
+
+```bash
+ruff format .
+ruff check .
+python -m pytest -m "not llm"
+```
+
+GitHub Actions runs these three checks on every pull request and every push to `master` (see `.github/workflows/ci.yml`). It reads `OPENAI_API_KEY` from the repository's secrets. A green tick on the pull request means they all passed.
 
 7. Run the memory evaluation (20 `gpt-4o-mini` calls):
 
