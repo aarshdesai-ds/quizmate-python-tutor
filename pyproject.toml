@@ -17,6 +17,7 @@ dependencies = [
     "langgraph-checkpoint-sqlite",
     "pydantic",
     "python-dotenv",
+    "pyyaml",
     "uvicorn",
 ]
 

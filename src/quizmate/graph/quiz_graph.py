@@ -9,10 +9,11 @@ from langgraph.types import Command, interrupt
 from pydantic import BaseModel, Field
 
 from quizmate.agents.tools import get_note
+from quizmate.utils.config import config as app_config
 
 load_dotenv()
 
-model = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+model = ChatOpenAI(model=app_config["llm"]["model"], temperature=app_config["llm"]["temperature"])
 
 LETTERS = ["A", "B", "C", "D"]
 shuffle_rng = random.Random()

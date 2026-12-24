@@ -1,6 +1,7 @@
 from quizmate.vectordb.vector_store import load_store
 from langchain_core.tools import tool
 from typing import Optional, Literal
+from quizmate.utils.config import config as app_config
 
 store = load_store()
 TOPICS = [
@@ -29,9 +30,9 @@ note's key idea. Use get_note with the topic to read the full note, including
 its example and common mistakes.
     """
     if topic:
-        notes = store.similarity_search(query, k = 3, filter = {"topic": topic})
+        notes = store.similarity_search(query, k = app_config["retrieval"]["k"], filter = {"topic": topic})
     else:
-        notes = store.similarity_search(query, k = 3)
+        notes = store.similarity_search(query, k = app_config["retrieval"]["k"])
     
     if not notes:
         if topic: 

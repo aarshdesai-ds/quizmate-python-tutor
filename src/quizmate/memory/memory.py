@@ -2,6 +2,7 @@ from uuid import uuid4
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, Field
+from quizmate.utils.config import config as app_config
 
 load_dotenv()
 
@@ -13,7 +14,7 @@ class MemoryDecision(BaseModel):
     should_write: bool = Field(... , description="Whether the message contains anything worth remembering long term")
     memories: list[MemoryItem] = Field(default=[], description="The facts found")
 
-model = ChatOpenAI(model = "gpt-4o-mini", temperature=0)
+model = ChatOpenAI(model = app_config["llm"]["model"], temperature=app_config["llm"]["temperature"])
 structured_model = model.with_structured_output(MemoryDecision)
 
 def facts_namespace(learner_id: str):
@@ -25,7 +26,7 @@ def scores_namespace(learner_id: str):
 def read_facts(store, learner_id):
     facts = []
     namespace = facts_namespace(learner_id)
-    results = store.search(namespace, limit = 20)
+    results = store.search(namespace, limit = app_config["memory"]["read_limit"])
     for item in results:
         facts.append(item.value['data'])
     return facts
@@ -80,7 +81,7 @@ def save_new_facts(store, learner_id, decision):
 def read_scores(store, learner_id):
     scores = {}
     namespace = scores_namespace(learner_id)
-    items = store.search(namespace, limit = 20)
+    items = store.search(namespace, limit = app_config["memory"]["read_limit"])
     for item in items:
         scores[item.key] = item.value
     return scores
@@ -130,8 +131,8 @@ def forget_learner(store, learner_id):
     scores_deleted = 0
     facts_space = facts_namespace(learner_id)
     scores_space = scores_namespace(learner_id)
-    existing_facts = store.search(facts_space, limit=50)
-    existing_scores = store.search(scores_space, limit = 50)
+    existing_facts = store.search(facts_space, limit=app_config["memory"]["forget_limit"])
+    existing_scores = store.search(scores_space, limit = app_config["memory"]["forget_limit"])
     for item in existing_facts:
         store.delete(facts_space, key = item.key)
         facts_deleted += 1

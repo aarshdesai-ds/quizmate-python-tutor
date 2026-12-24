@@ -2,11 +2,12 @@ import json
 import sys
 from collections import defaultdict
 from quizmate.memory.memory import extract_memories
+from quizmate.utils.config import config as app_config
 
-ROWS_PATH = "eval_data/memory_messages.jsonl"
-RESULTS_PATH = "eval_data/memory_results.jsonl"
+ROWS_PATH = app_config["eval"]["messages_path"]
+RESULTS_PATH = app_config["eval"]["results_path"]
 
-with open("data/learners.json",encoding="utf-8") as f:
+with open(app_config["data"]["learners_path"],encoding="utf-8") as f:
     learners = json.loads(f.read())
 
 def load_rows(path):

@@ -1,0 +1,38 @@
+# QuizMate settings. Paths are relative to the project root: run every command from there.
+# The quiz's 3 questions with 4 options each stay in the code: they are part of the prompt text and the schema.
+
+llm:
+  model: gpt-4o-mini
+  temperature: 0
+
+embeddings:
+  model: text-embedding-3-small
+
+vectordb:
+  collection_name: notes
+  persist_directory: kb_db
+
+data:
+  notes_folder: data/notes
+  learners_path: data/learners.json
+
+retrieval:
+  k: 3                      # notes returned by search_notes
+
+chat:
+  summarise_after_messages: 8   # summarise when the conversation has more messages than this
+
+memory:
+  read_limit: 20            # facts or scores read for one learner
+  forget_limit: 50          # facts or scores looked up when forgetting a learner
+
+storage:
+  db_path: quizmate.db
+
+eval:
+  messages_path: eval_data/memory_messages.jsonl
+  results_path: eval_data/memory_results.jsonl
+
+api:
+  host: 127.0.0.1
+  port: 8000

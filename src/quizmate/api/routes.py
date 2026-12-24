@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from quizmate.graph.chat_graph import learners, workflow
 from quizmate.graph.storage import config_for
 from quizmate.agents.tools import TOPICS
+from quizmate.utils.config import config as app_config
 
 app = FastAPI(title="QuizMate", description="A Python tutor with quizzes and memory, built with LangGraph.")
 
@@ -130,4 +131,4 @@ def history(session_id: str):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    uvicorn.run(app, host=app_config["api"]["host"], port=app_config["api"]["port"])

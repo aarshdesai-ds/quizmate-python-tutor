@@ -1,5 +1,6 @@
 import os
 from langchain_core.documents import Document
+from quizmate.utils.config import config as app_config
 
 def parse_front_matter(text):
     metadata = {}
@@ -16,7 +17,7 @@ def parse_front_matter(text):
             metadata[attribute.strip()] = value.strip()
     return (metadata, body.strip())
 
-def load_notes(folder="data/notes"):
+def load_notes(folder=app_config["data"]["notes_folder"]):
     docs = []
     files = os.listdir(folder)
     for file in files:

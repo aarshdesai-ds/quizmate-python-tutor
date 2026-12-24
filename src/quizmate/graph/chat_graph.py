@@ -14,13 +14,14 @@ from quizmate.memory.memory import facts_namespace, scores_namespace, read_facts
 from langgraph.store.base import BaseStore
 from typing import TypedDict, Annotated, Literal
 from langchain_openai import ChatOpenAI
+from quizmate.utils.config import config as app_config
 
 load_dotenv()
 
-model = ChatOpenAI(model = "gpt-4o-mini", temperature = 0)
+model = ChatOpenAI(model = app_config["llm"]["model"], temperature = app_config["llm"]["temperature"])
 model_with_tools = model.bind_tools(tools)
 
-with open("data/learners.json", encoding="utf-8") as f:
+with open(app_config["data"]["learners_path"], encoding="utf-8") as f:
     learners = json.loads(f.read())
 
 class NextTopic(BaseModel):
@@ -67,8 +68,8 @@ def forget(state: ChatState, store: BaseStore):
     topics = list(scores.keys())
     facts_space = facts_namespace(state['learner_id'])
     scores_space = scores_namespace(state['learner_id'])
-    existing_facts = store.search(facts_space, limit = 50)
-    existing_scores = store.search(scores_space, limit = 50)
+    existing_facts = store.search(facts_space, limit = app_config["memory"]["forget_limit"])
+    existing_scores = store.search(scores_space, limit = app_config["memory"]["forget_limit"])
     if not existing_facts and not existing_scores:
         reply = f"There's nothing saved about you."
         return {"messages": [AIMessage(content=reply)], "forget": False}
@@ -190,7 +191,7 @@ def route_after_chat(state: ChatState) -> Literal['tools', "summarise", "__end__
     last_message = state['messages'][-1]
     if last_message.tool_calls:
         return "tools"
-    elif len(state['messages']) > 8:
+    elif len(state['messages']) > app_config["chat"]["summarise_after_messages"]:
         return "summarise"
     else:
         return END

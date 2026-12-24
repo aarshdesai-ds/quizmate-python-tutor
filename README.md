@@ -405,6 +405,7 @@ quizmate-python-tutor/
 ├── README.md
 ├── requirements.txt
 ├── pyproject.toml          # Package settings: name, dependencies, pytest and ruff config
+├── config.yaml             # Model, embeddings, store, search k, summary length, memory limits, paths, API address
 ├── .env                    # Not committed: OPENAI_API_KEY (and LangSmith keys, if used)
 │
 ├── data/
@@ -424,7 +425,8 @@ quizmate-python-tutor/
 │   │   ├── storage.py      # SqliteSaver and SqliteStore on quizmate.db, config_for(learner, session)
 │   │   ├── quiz_graph.py   # The quiz subgraph: write, shuffle, ask, mark, finish
 │   │   └── chat_graph.py   # State, system message, all parent nodes, routers, graph
-│   └── api/routes.py       # The same graph over HTTP with FastAPI
+│   ├── api/routes.py       # The same graph over HTTP with FastAPI
+│   └── utils/config.py     # Reads config.yaml
 │
 ├── evals/eval_memory.py    # Runs and scores the memory evaluation, or re-scores saved results
 └── eval_data/
@@ -455,7 +457,7 @@ python -m pip install -e ".[dev]"
 
 The second line installs the project itself as the `quizmate` package, plus the developer tools (`pytest`, `ruff`). The `-e` means your edits take effect without reinstalling. Run every command from the project root.
 
-2. Create a `.env` file with your `OPENAI_API_KEY`. To trace runs in LangSmith, add your LangSmith settings there too.
+2. Create a `.env` file with your `OPENAI_API_KEY`. Settings such as the model, search `k` and file paths are in `config.yaml`. To trace runs in LangSmith, add your LangSmith settings there too.
 
 3. Build the notes store (one embedding call):
 
