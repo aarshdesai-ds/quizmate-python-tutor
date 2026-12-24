@@ -1,19 +1,36 @@
-from quizmate.agents.tools import tools
-from quizmate.graph.storage import checkpointer, store
-from langchain_core.messages import HumanMessage, AIMessage, SystemMessage, ToolMessage, RemoveMessage, BaseMessage
-from langgraph.graph.message import add_messages
-from langgraph.graph import StateGraph, START, END
-from quizmate.agents.tools import TOPICS
-from quizmate.graph.quiz_graph import quiz_subgraph
-from langgraph.prebuilt import ToolNode
+import json
+from typing import Annotated, Literal, TypedDict
+
 from dotenv import load_dotenv
+from langchain_core.messages import (
+    AIMessage,
+    BaseMessage,
+    HumanMessage,
+    RemoveMessage,
+    SystemMessage,
+)
+from langchain_openai import ChatOpenAI
+from langgraph.graph import END, START, StateGraph
+from langgraph.graph.message import add_messages
+from langgraph.prebuilt import ToolNode
+from langgraph.store.base import BaseStore
 from langgraph.types import interrupt
 from pydantic import BaseModel, Field
-import json
-from quizmate.memory.memory import facts_namespace, scores_namespace, read_facts, extract_memories, save_new_facts, read_scores, update_score, format_memory, forget_learner
-from langgraph.store.base import BaseStore
-from typing import TypedDict, Annotated, Literal
-from langchain_openai import ChatOpenAI
+
+from quizmate.agents.tools import TOPICS, tools
+from quizmate.graph.quiz_graph import quiz_subgraph
+from quizmate.graph.storage import checkpointer, store
+from quizmate.memory.memory import (
+    extract_memories,
+    facts_namespace,
+    forget_learner,
+    format_memory,
+    read_facts,
+    read_scores,
+    save_new_facts,
+    scores_namespace,
+    update_score,
+)
 from quizmate.utils.config import config as app_config
 
 load_dotenv()
@@ -58,7 +75,7 @@ def build_system_message(learner_id: str, summary: str, memory: str):
         system_message = f"{system_message}\n{memory}"
     if summary:
         system_message = f"{system_message}\nEarlier in this session:\n{summary}"
-    
+
 
     return SystemMessage(content=system_message)
 
@@ -71,9 +88,9 @@ def forget(state: ChatState, store: BaseStore):
     existing_facts = store.search(facts_space, limit = app_config["memory"]["forget_limit"])
     existing_scores = store.search(scores_space, limit = app_config["memory"]["forget_limit"])
     if not existing_facts and not existing_scores:
-        reply = f"There's nothing saved about you."
+        reply = "There's nothing saved about you."
         return {"messages": [AIMessage(content=reply)], "forget": False}
-    payload = {"facts": facts, "topics": topics, "question": "Delete all of this? (yes/no)"}    
+    payload = {"facts": facts, "topics": topics, "question": "Delete all of this? (yes/no)"}
     answer = interrupt(payload)
     cleaned_answer = answer.strip().lower()
     if cleaned_answer == "yes":
@@ -176,7 +193,7 @@ def report_quiz(state: ChatState):
     return {"messages":[AIMessage(content=message)], "quiz_topic": ""}
 
 def chat_node(state: ChatState, store: BaseStore):
-    facts = read_facts(store, state['learner_id']) 
+    facts = read_facts(store, state['learner_id'])
     scores = read_scores(store, state["learner_id"])
     learner = learners[state['learner_id']]
     name = learner['name']
@@ -200,15 +217,15 @@ def messages_to_remove(messages):
     last_human_index = 0
     for i, message in enumerate(messages):
         if isinstance(message, HumanMessage):
-            last_human_index = i 
+            last_human_index = i
     messages = messages[:last_human_index]
-    return messages     
+    return messages
 
 def summarise(state: ChatState):
     if state.get('summary',""):
         instruction = f"Here is the summary so far:\n{state['summary']}.\nExtend it with the conversation above. Keep any facts the learner shared about themselves, their goals and what they found hard, and add what was covered since. Write the whole updated summary in a few sentences."
     else:
-        instruction = f"Summarise the conversation so far in a few sentences. Keep any facts the learner shared about themselves, their goals, and what they found hard."
+        instruction = "Summarise the conversation so far in a few sentences. Keep any facts the learner shared about themselves, their goals, and what they found hard."
     model_input = state['messages'] + [HumanMessage(content = instruction)]
     summary = model.invoke(model_input).content
     old_messages = messages_to_remove(state['messages'])

@@ -1,7 +1,10 @@
 import sqlite3
+
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.store.sqlite import SqliteStore
+
 from quizmate.utils.config import config as app_config
+
 
 def config_for(learner_id: str, session_id: str) -> dict:
     thread_id = f"{learner_id}-{session_id}"

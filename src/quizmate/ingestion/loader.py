@@ -1,6 +1,9 @@
 import os
+
 from langchain_core.documents import Document
+
 from quizmate.utils.config import config as app_config
+
 
 def parse_front_matter(text):
     metadata = {}

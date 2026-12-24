@@ -6,9 +6,9 @@ from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.types import Command
 from pydantic import BaseModel
 
+from quizmate.agents.tools import TOPICS
 from quizmate.graph.chat_graph import learners, workflow
 from quizmate.graph.storage import config_for
-from quizmate.agents.tools import TOPICS
 from quizmate.utils.config import config as app_config
 
 app = FastAPI(title="QuizMate", description="A Python tutor with quizzes and memory, built with LangGraph.")

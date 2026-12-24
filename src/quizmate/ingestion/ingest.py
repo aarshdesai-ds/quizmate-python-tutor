@@ -1,4 +1,5 @@
 from dotenv import load_dotenv
+
 from quizmate.vectordb.vector_store import build_store
 
 load_dotenv()

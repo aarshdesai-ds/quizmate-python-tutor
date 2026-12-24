@@ -1,10 +1,12 @@
 import sys
-from quizmate.graph.chat_graph import learners, workflow
-from langchain_core.messages import AIMessage, HumanMessage
-from quizmate.agents.tools import TOPICS
-from langgraph.types import Command
-from quizmate.graph.storage import config_for
 from uuid import uuid4
+
+from langchain_core.messages import AIMessage, HumanMessage
+from langgraph.types import Command
+
+from quizmate.agents.tools import TOPICS
+from quizmate.graph.chat_graph import learners, workflow
+from quizmate.graph.storage import config_for
 
 topics = ", ".join(TOPICS)
 
@@ -48,17 +50,17 @@ while True:
             if summary:
                  print(f"Earlier (summarised): {summary}")
             for message in messages:
-    
+
                 if isinstance(message, HumanMessage):
                     print(f"you: {message.content}")
-    
+
                 elif isinstance(message, AIMessage):
                     if message.tool_calls:
                         continue
                     print(f"bot: {message.content}")
                 else:
                     continue
-            print(f"--- end ---")
+            print("--- end ---")
     elif user_input.lower() == "summary":
         snapshot = workflow.get_state(config).values
         summary =  snapshot.get("summary")
@@ -84,7 +86,7 @@ while True:
                 result = workflow.invoke(Command(resume=answer), config = config)
             print(f"bot> {result['messages'][-1].content}")
         except Exception:
-            print("bot> Sorry, something went wrong...")  
+            print("bot> Sorry, something went wrong...")
 
     elif user_input.split()[0].lower() == "quiz":
         words = user_input.split()
@@ -107,16 +109,16 @@ while True:
                 result = workflow.invoke(Command(resume=answer), config=config)
             print(f"bot> {result['messages'][-1].content}")
         except Exception:
-            print("bot> Sorry, something went wrong...")     
+            print("bot> Sorry, something went wrong...")
 
-        
+
 
     else:
         try:
             result = workflow.invoke({"messages":[user_input], "learner_id": learner_id}, config=config)
             last_message = result['messages'][-1].content
             print(f"bot> {last_message}")
-            
+
         except Exception:
-            print("bot> Sorry, something went wrong...")     
+            print("bot> Sorry, something went wrong...")
 

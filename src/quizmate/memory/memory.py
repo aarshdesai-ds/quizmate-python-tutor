@@ -1,7 +1,9 @@
 from uuid import uuid4
+
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, Field
+
 from quizmate.utils.config import config as app_config
 
 load_dotenv()
@@ -116,7 +118,7 @@ def format_memory(name, facts, scores):
         for line in facts:
             sections.append(f"- {line}")
     if scores:
-        sections.append(f"\nQuiz history:")
+        sections.append("\nQuiz history:")
         for topic in scores:
             data = scores[topic]
             if data['last_missed']:

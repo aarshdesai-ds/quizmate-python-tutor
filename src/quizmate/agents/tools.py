@@ -1,7 +1,9 @@
-from quizmate.vectordb.vector_store import load_store
+from typing import Literal, Optional
+
 from langchain_core.tools import tool
-from typing import Optional, Literal
+
 from quizmate.utils.config import config as app_config
+from quizmate.vectordb.vector_store import load_store
 
 store = load_store()
 TOPICS = [
@@ -33,12 +35,12 @@ its example and common mistakes.
         notes = store.similarity_search(query, k = app_config["retrieval"]["k"], filter = {"topic": topic})
     else:
         notes = store.similarity_search(query, k = app_config["retrieval"]["k"])
-    
+
     if not notes:
-        if topic: 
+        if topic:
             return f"No notes found for topic: {topic}."
         else:
-            return f"No notes found."
+            return "No notes found."
     blocks = []
     for note in notes:
         key_idea_text = note.page_content.split("##")[1].strip()

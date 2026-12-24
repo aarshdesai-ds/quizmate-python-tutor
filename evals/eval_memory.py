@@ -1,6 +1,7 @@
 import json
 import sys
 from collections import defaultdict
+
 from quizmate.memory.memory import extract_memories
 from quizmate.utils.config import config as app_config
 
@@ -34,7 +35,7 @@ def score_row(row, kept):
         if len(kept) > 1:
             return f"expected no write, kept {len(kept)} facts"
         else:
-            return f"expected no write, kept 1 fact"
+            return "expected no write, kept 1 fact"
     elif row['must_contain']:
         if not any(row['must_contain'].lower() in fact.lower() for fact in kept):
             return f"no fact contains '{row['must_contain'].lower()}'"
@@ -95,7 +96,7 @@ if __name__ == "__main__":
     print("ok  " if len(rows) == 20 else "FAIL", "rows loaded:", len(rows))
     print("ok  " if len(set(ids)) == len(ids) else "FAIL", "ids are unique")
     print("ok  " if sum(row["expect_write"] for row in rows) == 11 else "FAIL", "11 write rows, 9 no-write rows")
-    
+
     if len(sys.argv) > 1 and sys.argv[1] == "run":
         print("\n--- eval: 20 rows (20 model calls) ---")
         results = run_eval(rows)

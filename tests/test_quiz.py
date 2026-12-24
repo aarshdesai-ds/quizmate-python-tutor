@@ -3,7 +3,14 @@ import random
 
 import pytest
 
-from quizmate.graph.quiz_graph import LETTERS, clean_answer, finish, mark, route_after_mark, shuffle_question
+from quizmate.graph.quiz_graph import (
+    LETTERS,
+    clean_answer,
+    finish,
+    mark,
+    route_after_mark,
+    shuffle_question,
+)
 
 QUESTION = {"question": "q?", "options": ["w", "x", "y", "z"], "answer": "C", "explanation": "e"}
 
