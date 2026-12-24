@@ -3,3 +3,7 @@ kb_db/
 venv/
 .env
 __pycache__/
+# Python cache and pip install -e
+*.pyc
+.pytest_cache/
+*.egg-info/

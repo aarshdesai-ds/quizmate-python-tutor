@@ -8,7 +8,7 @@ from langgraph.graph import StateGraph, START, END
 from langgraph.types import Command, interrupt
 from pydantic import BaseModel, Field
 
-from tools import get_note
+from quizmate.agents.tools import get_note
 
 load_dotenv()
 

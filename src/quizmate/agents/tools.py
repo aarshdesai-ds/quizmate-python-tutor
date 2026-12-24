@@ -1,4 +1,4 @@
-from ingest import load_store
+from quizmate.vectordb.vector_store import load_store
 from langchain_core.tools import tool
 from typing import Optional, Literal
 

@@ -1,10 +1,10 @@
 import json
 import sys
 from collections import defaultdict
-from memory import extract_memories
+from quizmate.memory.memory import extract_memories
 
-ROWS_PATH = "eval/memory_messages.jsonl"
-RESULTS_PATH = "eval/memory_results.jsonl"
+ROWS_PATH = "eval_data/memory_messages.jsonl"
+RESULTS_PATH = "eval_data/memory_results.jsonl"
 
 with open("data/learners.json",encoding="utf-8") as f:
     learners = json.loads(f.read())

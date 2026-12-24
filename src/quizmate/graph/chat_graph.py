@@ -1,16 +1,16 @@
-from tools import tools
-from storage import checkpointer, store
+from quizmate.agents.tools import tools
+from quizmate.graph.storage import checkpointer, store
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage, ToolMessage, RemoveMessage, BaseMessage
 from langgraph.graph.message import add_messages
 from langgraph.graph import StateGraph, START, END
-from tools import TOPICS
-from quiz_graph import quiz_subgraph
+from quizmate.agents.tools import TOPICS
+from quizmate.graph.quiz_graph import quiz_subgraph
 from langgraph.prebuilt import ToolNode
 from dotenv import load_dotenv
 from langgraph.types import interrupt
 from pydantic import BaseModel, Field
 import json
-from memory import facts_namespace, scores_namespace, read_facts, extract_memories, save_new_facts, read_scores, update_score, format_memory, forget_learner
+from quizmate.memory.memory import facts_namespace, scores_namespace, read_facts, extract_memories, save_new_facts, read_scores, update_score, format_memory, forget_learner
 from langgraph.store.base import BaseStore
 from typing import TypedDict, Annotated, Literal
 from langchain_openai import ChatOpenAI

@@ -1,9 +1,9 @@
 import sys
-from chat_graph import learners, workflow
+from quizmate.graph.chat_graph import learners, workflow
 from langchain_core.messages import AIMessage, HumanMessage
-from tools import TOPICS
+from quizmate.agents.tools import TOPICS
 from langgraph.types import Command
-from storage import config_for
+from quizmate.graph.storage import config_for
 from uuid import uuid4
 
 topics = ", ".join(TOPICS)
