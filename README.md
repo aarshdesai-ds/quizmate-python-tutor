@@ -428,6 +428,13 @@ quizmate-python-tutor/
 │   ├── api/routes.py       # The same graph over HTTP with FastAPI
 │   └── utils/config.py     # Reads config.yaml
 │
+├── tests/                  # Offline pytest tests: python -m pytest -m "not llm"
+│   ├── test_quiz.py        # Answer cleaning, shuffling, marking, scoring
+│   ├── test_memory.py      # Saved facts, score records, format_memory, forget_learner
+│   ├── test_chat.py        # Routers, message trimming, system message, quiz report, saved sessions
+│   ├── test_notes.py       # The 12 notes and get_note
+│   └── test_api.py         # /health, unknown sessions, resume without a pause
+│
 ├── evals/eval_memory.py    # Runs and scores the memory evaluation, or re-scores saved results
 └── eval_data/
     ├── memory_messages.jsonl   # 20 labelled messages
@@ -477,7 +484,13 @@ python main.py riya
 python -m quizmate.api.routes
 ```
 
-6. Run the memory evaluation (20 `gpt-4o-mini` calls):
+6. Run the tests. They are offline and free: no API calls. Tests that call the model can be marked `@pytest.mark.llm`; `python -m pytest` then runs them as well.
+
+```bash
+python -m pytest -m "not llm"
+```
+
+7. Run the memory evaluation (20 `gpt-4o-mini` calls):
 
 ```bash
 python -m evals.eval_memory run
