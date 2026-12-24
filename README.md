@@ -152,7 +152,7 @@ level: beginner
 | beginner | variables, strings, lists, tuples, dictionaries, conditionals, loops, functions |
 | intermediate | comprehensions, exceptions, files, sets |
 
-`ingest.py` stores each file whole, as one document, in Chroma. A header line, "Title (topic, level)", goes at the top of its text. There is no splitter, because the notes are short. The ids are the topic names, so re-running the ingest replaces the 12 documents instead of adding 12 more.
+`src/quizmate/vectordb/vector_store.py` stores each file whole, as one document, in Chroma. A header line, "Title (topic, level)", goes at the top of its text. There is no splitter, because the notes are short. The ids are the topic names, so re-running the ingest replaces the 12 documents instead of adding 12 more.
 
 | Tool | Does |
 |---|---|
@@ -217,7 +217,7 @@ The extraction prompt stores goals, deadlines, background, learning preferences 
 
 ### The memory evaluation
 
-`eval/memory_messages.jsonl` has 20 labelled messages across 9 groups. Each row gives the learner, the facts already stored, the message, whether a write is expected, and a word the saved fact must or must not contain. `eval_memory.py` runs the extraction on each row with no store, and scores it in code.
+`eval_data/memory_messages.jsonl` has 20 labelled messages across 9 groups. Each row gives the learner, the facts already stored, the message, whether a write is expected, and a word the saved fact must or must not contain. `eval_memory.py` runs the extraction on each row with no store, and scores it in code.
 
 | Group | Rows | Expected |
 |---|---|---|
@@ -320,7 +320,7 @@ Here, parallel saves almost no time: `save_scores` takes milliseconds and the mo
 
 ## The API
 
-`api.py` serves the same graph over HTTP with FastAPI. Nothing in the graph changed: each pause becomes a response, and each answer becomes the next request. The checkpointer holds everything in between, so the server keeps no state of its own.
+`src/quizmate/api/routes.py` serves the same graph over HTTP with FastAPI. Nothing in the graph changed: each pause becomes a response, and each answer becomes the next request. The checkpointer holds everything in between, so the server keeps no state of its own.
 
 ### Endpoints
 
@@ -404,23 +404,40 @@ quizmate-python-tutor/
 │
 ├── README.md
 ├── requirements.txt
+├── pyproject.toml          # Package settings: name, dependencies, pytest and ruff config
+├── .github/workflows/ci.yml # CI: lint, format check and offline tests on every pull request
+├── config.yaml             # Model, embeddings, store, search k, summary length, memory limits, paths, API address
 ├── .env                    # Not committed: OPENAI_API_KEY (and LangSmith keys, if used)
 │
 ├── data/
 │   ├── notes/              # 12 synthetic notes with front matter
 │   └── learners.json       # Riya, Omar and Sam
 │
-├── ingest.py               # Notes → Chroma (kb_db/), one document per note
-├── tools.py                # search_notes, get_note, TOPICS
-├── storage.py              # SqliteSaver and SqliteStore on quizmate.db, config_for(learner, session)
-├── memory.py               # Fact extraction, score records, format_memory, forget_learner
-├── quiz_graph.py           # The quiz subgraph: write, shuffle, ask, mark, finish
-├── chat_graph.py           # State, system message, all parent nodes, routers, graph
 ├── main.py                 # The terminal chat, with the quiz and forget loops
-├── api.py                  # The same graph over HTTP with FastAPI
 │
-├── eval_memory.py          # Runs and scores the memory evaluation, or re-scores saved results
-└── eval/
+├── src/quizmate/           # The installable package: import quizmate
+│   ├── ingestion/
+│   │   ├── loader.py       # parse_front_matter, load_notes
+│   │   └── ingest.py       # Builds the notes store: python -m quizmate.ingestion.ingest
+│   ├── vectordb/vector_store.py   # Notes → Chroma (kb_db/), one document per note
+│   ├── agents/tools.py     # search_notes, get_note, TOPICS
+│   ├── memory/memory.py    # Fact extraction, score records, format_memory, forget_learner
+│   ├── graph/
+│   │   ├── storage.py      # SqliteSaver and SqliteStore on quizmate.db, config_for(learner, session)
+│   │   ├── quiz_graph.py   # The quiz subgraph: write, shuffle, ask, mark, finish
+│   │   └── chat_graph.py   # State, system message, all parent nodes, routers, graph
+│   ├── api/routes.py       # The same graph over HTTP with FastAPI
+│   └── utils/config.py     # Reads config.yaml
+│
+├── tests/                  # Offline pytest tests: python -m pytest -m "not llm"
+│   ├── test_quiz.py        # Answer cleaning, shuffling, marking, scoring
+│   ├── test_memory.py      # Saved facts, score records, format_memory, forget_learner
+│   ├── test_chat.py        # Routers, message trimming, system message, quiz report, saved sessions
+│   ├── test_notes.py       # The 12 notes and get_note
+│   └── test_api.py         # /health, unknown sessions, resume without a pause
+│
+├── evals/eval_memory.py    # Runs and scores the memory evaluation, or re-scores saved results
+└── eval_data/
     ├── memory_messages.jsonl   # 20 labelled messages
     └── memory_results.jsonl    # The latest run's kept facts and reasons
 ```
@@ -443,14 +460,17 @@ venv\Scripts\activate
 
 ```bash
 python -m pip install -r requirements.txt
+python -m pip install -e ".[dev]"
 ```
 
-2. Create a `.env` file with your `OPENAI_API_KEY`. To trace runs in LangSmith, add your LangSmith settings there too.
+The second line installs the project itself as the `quizmate` package, plus the developer tools (`pytest`, `ruff`). The `-e` means your edits take effect without reinstalling. Run every command from the project root.
+
+2. Create a `.env` file with your `OPENAI_API_KEY`. Settings such as the model, search `k` and file paths are in `config.yaml`. To trace runs in LangSmith, add your LangSmith settings there too.
 
 3. Build the notes store (one embedding call):
 
 ```bash
-python ingest.py
+python -m quizmate.ingestion.ingest
 ```
 
 4. Chat as one of the learners:
@@ -462,19 +482,35 @@ python main.py riya
 5. Or run the API, then open http://127.0.0.1:8000/docs to try every endpoint:
 
 ```bash
-python api.py
+python -m quizmate.api.routes
 ```
 
-6. Run the memory evaluation (20 `gpt-4o-mini` calls):
+6. Run the tests. They are offline and free: no API calls. Tests that call the model can be marked `@pytest.mark.llm`; `python -m pytest` then runs them as well.
 
 ```bash
-python eval_memory.py run
+python -m pytest -m "not llm"
+```
+
+Before you push, run the same checks CI runs. `ruff format .` fixes the layout for you; `ruff check --fix .` fixes what it safely can:
+
+```bash
+ruff format .
+ruff check .
+python -m pytest -m "not llm"
+```
+
+GitHub Actions runs these three checks on every pull request and every push to `master` (see `.github/workflows/ci.yml`). It reads `OPENAI_API_KEY` from the repository's secrets. A green tick on the pull request means they all passed.
+
+7. Run the memory evaluation (20 `gpt-4o-mini` calls):
+
+```bash
+python -m evals.eval_memory run
 ```
 
 Re-score the saved results with the current labels, with no model calls:
 
 ```bash
-python eval_memory.py rescore
+python -m evals.eval_memory rescore
 ```
 
 ---

@@ -10,9 +10,9 @@ A list comprehension builds a new list from another sequence in one line: `[expr
 ## Example
 ```python
 nums = [1, 2, 3, 4, 5]
-squares = [n * n for n in nums]            # [1, 4, 9, 16, 25]
-evens = [n for n in nums if n % 2 == 0]    # [2, 4]
-lengths = {w: len(w) for w in ["hi", "hey"]}   # {"hi": 2, "hey": 3}
+squares = [n * n for n in nums]  # [1, 4, 9, 16, 25]
+evens = [n for n in nums if n % 2 == 0]  # [2, 4]
+lengths = {w: len(w) for w in ["hi", "hey"]}  # {"hi": 2, "hey": 3}
 ```
 
 ## Common mistakes

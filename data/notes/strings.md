@@ -10,10 +10,10 @@ A string is a sequence of characters, written in single or double quotes. String
 ## Example
 ```python
 word = "python"
-print(word[0])        # p
-print(word[1:4])      # yth
-print(word.upper())   # PYTHON
-print(len(word))      # 6
+print(word[0])  # p
+print(word[1:4])  # yth
+print(word.upper())  # PYTHON
+print(len(word))  # 6
 print(f"{word} has {len(word)} letters")
 ```
 

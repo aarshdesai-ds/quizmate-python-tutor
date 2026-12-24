@@ -13,8 +13,8 @@ age = 30
 price = 4.99
 name = "Asha"
 is_member = True
-print(type(price))   # <class 'float'>
-age = age + 1        # a variable can be given a new value
+print(type(price))  # <class 'float'>
+age = age + 1  # a variable can be given a new value
 ```
 
 ## Common mistakes
