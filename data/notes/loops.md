@@ -10,9 +10,9 @@ A `for` loop goes through each item of a sequence; a `while` loop repeats as lon
 ## Example
 ```python
 for i in range(3):
-    print(i)                  # 0, 1, 2
+    print(i)  # 0, 1, 2
 for pos, fruit in enumerate(["apple", "kiwi"]):
-    print(pos, fruit)         # 0 apple, 1 kiwi
+    print(pos, fruit)  # 0 apple, 1 kiwi
 count = 0
 while count < 3:
     count += 1

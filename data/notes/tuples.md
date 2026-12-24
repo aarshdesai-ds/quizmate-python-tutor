@@ -10,9 +10,9 @@ A tuple is an ordered collection that cannot be changed after it is created, wri
 ## Example
 ```python
 point = (3, 4)
-x, y = point          # unpacking: x is 3, y is 4
-single = (5,)         # a one-item tuple needs the comma
-print(point[0])       # 3
+x, y = point  # unpacking: x is 3, y is 4
+single = (5,)  # a one-item tuple needs the comma
+print(point[0])  # 3
 ```
 
 ## Common mistakes

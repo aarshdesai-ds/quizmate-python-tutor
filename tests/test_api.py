@@ -1,4 +1,5 @@
 """Offline tests for the FastAPI service: no request here reaches the model."""
+
 from fastapi.testclient import TestClient
 
 from quizmate.api.routes import app
@@ -18,7 +19,9 @@ def test_unknown_learner_and_sessions_return_404():
 
 def test_new_session_has_empty_history():
     assert client.get("/sessions/riya-zzz999/history").json() == {
-        "session_id": "riya-zzz999", "summary": "", "messages": [],
+        "session_id": "riya-zzz999",
+        "summary": "",
+        "messages": [],
     }
 
 

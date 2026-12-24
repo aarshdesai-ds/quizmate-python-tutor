@@ -11,10 +11,10 @@ A set is an unordered collection of unique items, written with curly braces. Add
 ```python
 a = {1, 2, 3}
 b = {3, 4}
-print(a | b)          # {1, 2, 3, 4}
-print(a & b)          # {3}
-print(a - b)          # {1, 2}
-unique = set([1, 1, 2])   # {1, 2}
+print(a | b)  # {1, 2, 3, 4}
+print(a & b)  # {3}
+print(a - b)  # {1, 2}
+unique = set([1, 1, 2])  # {1, 2}
 ```
 
 ## Common mistakes

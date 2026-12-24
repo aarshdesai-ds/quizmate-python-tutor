@@ -12,8 +12,9 @@ A function is a named, reusable block of code, defined with `def`. Parameters re
 def greet(name, greeting="Hello"):
     return f"{greeting}, {name}!"
 
-print(greet("Asha"))                 # Hello, Asha!
-print(greet("Dev", greeting="Hi"))   # Hi, Dev!
+
+print(greet("Asha"))  # Hello, Asha!
+print(greet("Dev", greeting="Hi"))  # Hi, Dev!
 ```
 
 ## Common mistakes

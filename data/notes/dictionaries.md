@@ -10,8 +10,8 @@ A dictionary stores key-value pairs, written with curly braces. Keys must be uni
 ## Example
 ```python
 ages = {"asha": 30, "dev": 25}
-ages["mira"] = 28                 # add or update a key
-print(ages.get("sam", 0))         # 0, no KeyError
+ages["mira"] = 28  # add or update a key
+print(ages.get("sam", 0))  # 0, no KeyError
 for name, age in ages.items():
     print(name, age)
 ```

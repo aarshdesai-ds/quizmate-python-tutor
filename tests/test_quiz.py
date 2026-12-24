@@ -1,4 +1,5 @@
 """Offline tests for the quiz logic: answers, shuffling, marking and scoring. No model calls."""
+
 import random
 
 import pytest
@@ -27,12 +28,20 @@ def test_shuffle_keeps_the_correct_answer_and_does_not_change_the_original():
     shuffled = shuffle_question(QUESTION, random.Random(0))
     assert sorted(shuffled["options"]) == QUESTION["options"]
     assert shuffled["options"][LETTERS.index(shuffled["answer"])] == "y"
-    assert QUESTION == {"question": "q?", "options": ["w", "x", "y", "z"], "answer": "C", "explanation": "e"}
+    assert QUESTION == {
+        "question": "q?",
+        "options": ["w", "x", "y", "z"],
+        "answer": "C",
+        "explanation": "e",
+    }
 
 
 def test_shuffle_with_a_fixed_seed():
     assert shuffle_question(QUESTION, random.Random(0)) == {
-        "question": "q?", "options": ["y", "w", "x", "z"], "answer": "A", "explanation": "e",
+        "question": "q?",
+        "options": ["y", "w", "x", "z"],
+        "answer": "A",
+        "explanation": "e",
     }
 
 
@@ -41,7 +50,16 @@ STATE = {"quiz_topic": "lists", "questions": [QUESTION, QUESTION], "current": 0}
 
 def test_mark_right_answer():
     assert mark({**STATE, "last_answer": "C"}) == {
-        "answers": [{"question": "q?", "given": "C", "correct": "C", "correct_text": "y", "right": True, "explanation": "e"}],
+        "answers": [
+            {
+                "question": "q?",
+                "given": "C",
+                "correct": "C",
+                "correct_text": "y",
+                "right": True,
+                "explanation": "e",
+            }
+        ],
         "current": 1,
     }
 

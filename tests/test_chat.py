@@ -1,4 +1,5 @@
 """Offline tests for the chat graph's routers and message helpers. No model calls."""
+
 import sqlite3
 
 from langchain_core.messages import AIMessage, HumanMessage
@@ -17,7 +18,9 @@ from quizmate.graph.chat_graph import (
 from quizmate.graph.storage import config_for
 
 RESULT = {
-    "topic": "lists", "score": 1, "total": 2,
+    "topic": "lists",
+    "score": 1,
+    "total": 2,
     "missed": [{"question": "q?", "correct_text": "y", "explanation": "e"}],
 }
 
@@ -33,7 +36,9 @@ def test_route_after_start():
 
 
 def test_route_after_chat():
-    tool_call = AIMessage(content="", tool_calls=[{"name": "get_note", "args": {"topic": "lists"}, "id": "1"}])
+    tool_call = AIMessage(
+        content="", tool_calls=[{"name": "get_note", "args": {"topic": "lists"}, "id": "1"}]
+    )
     replies = [AIMessage(content=str(i), id=str(i)) for i in range(9)]
     assert route_after_chat({"messages": [tool_call]}) == "tools"
     assert route_after_chat({"messages": replies}) == "summarise"  # more than 8 messages
@@ -41,19 +46,32 @@ def test_route_after_chat():
 
 
 def test_messages_to_remove_keeps_the_last_question_and_its_reply():
-    messages = [HumanMessage(content="a", id="h1"), AIMessage(content="b", id="a1"),
-                HumanMessage(content="c", id="h2"), AIMessage(content="d", id="a2")]
+    messages = [
+        HumanMessage(content="a", id="h1"),
+        AIMessage(content="b", id="a1"),
+        HumanMessage(content="c", id="h2"),
+        AIMessage(content="d", id="a2"),
+    ]
     assert [m.id for m in messages_to_remove(messages)] == ["h1", "a1"]
 
 
 def test_system_message_includes_the_learner_memory_and_summary():
-    content = build_system_message("riya", "talked about lists", "What you know about Riya:\n- x").content
+    content = build_system_message(
+        "riya", "talked about lists", "What you know about Riya:\n- x"
+    ).content
     assert "You are helping Riya, a beginner." in content
-    assert content.endswith("What you know about Riya:\n- x\nEarlier in this session:\ntalked about lists")
+    assert content.endswith(
+        "What you know about Riya:\n- x\nEarlier in this session:\ntalked about lists"
+    )
 
 
 def test_report_quiz_with_missed_questions_and_a_next_topic():
-    state = {"learner_id": "omar", "quiz_result": RESULT, "next_topic": "loops", "next_reason": "Because."}
+    state = {
+        "learner_id": "omar",
+        "quiz_result": RESULT,
+        "next_topic": "loops",
+        "next_reason": "Because.",
+    }
     result = report_quiz(state)
     assert result["messages"][0].content == (
         "Omar, you scored 1 of 2 on lists.\n\nYou missed: q?\nThe answer was y: e\n\nStudy next: loops. Because."
@@ -74,11 +92,17 @@ def test_a_saved_session_loads_back(tmp_path):
     # Uses a temporary database, so running the tests never touches your quizmate.db.
     conn = sqlite3.connect(tmp_path / "test.db", check_same_thread=False)
     config = config_for("riya", "test01")
-    messages = [HumanMessage(content="what is a list?"), AIMessage(content="An ordered collection.")]
+    messages = [
+        HumanMessage(content="what is a list?"),
+        AIMessage(content="An ordered collection."),
+    ]
     saved = graph.compile(checkpointer=SqliteSaver(conn), store=InMemoryStore())
     saved.update_state(config, {"messages": messages, "learner_id": "riya", "quiz_result": RESULT})
     reopened = graph.compile(checkpointer=SqliteSaver(conn), store=InMemoryStore())
     values = reopened.get_state(config).values
     conn.close()
-    assert [(type(m), m.content) for m in values["messages"]] == [(HumanMessage, "what is a list?"), (AIMessage, "An ordered collection.")]
+    assert [(type(m), m.content) for m in values["messages"]] == [
+        (HumanMessage, "what is a list?"),
+        (AIMessage, "An ordered collection."),
+    ]
     assert values["quiz_result"] == RESULT

@@ -10,11 +10,11 @@ A list is an ordered, changeable collection, written with square brackets. Items
 ## Example
 ```python
 nums = [3, 1, 4]
-nums.append(1)        # [3, 1, 4, 1]
-nums.extend([5, 9])   # [3, 1, 4, 1, 5, 9]
-nums.pop(0)           # removes and returns 3
-print(nums[-1])       # 9, the last item
-print(sorted(nums))   # a new sorted list; nums is unchanged
+nums.append(1)  # [3, 1, 4, 1]
+nums.extend([5, 9])  # [3, 1, 4, 1, 5, 9]
+nums.pop(0)  # removes and returns 3
+print(nums[-1])  # 9, the last item
+print(sorted(nums))  # a new sorted list; nums is unchanged
 ```
 
 ## Common mistakes

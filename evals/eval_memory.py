@@ -8,8 +8,9 @@ from quizmate.utils.config import config as app_config
 ROWS_PATH = app_config["eval"]["messages_path"]
 RESULTS_PATH = app_config["eval"]["results_path"]
 
-with open(app_config["data"]["learners_path"],encoding="utf-8") as f:
+with open(app_config["data"]["learners_path"], encoding="utf-8") as f:
     learners = json.loads(f.read())
+
 
 def load_rows(path):
     rows = []
@@ -18,6 +19,7 @@ def load_rows(path):
             if line.strip():
                 rows.append(json.loads(line))
     return rows
+
 
 def kept_facts(decision):
     if not decision.should_write:
@@ -28,36 +30,48 @@ def kept_facts(decision):
             facts.append(memory.text)
     return facts
 
+
 def score_row(row, kept):
-    if row['expect_write'] and not kept:
+    if row["expect_write"] and not kept:
         return "expected a write, kept nothing"
-    elif not row['expect_write'] and kept:
+    elif not row["expect_write"] and kept:
         if len(kept) > 1:
             return f"expected no write, kept {len(kept)} facts"
         else:
             return "expected no write, kept 1 fact"
-    elif row['must_contain']:
-        if not any(row['must_contain'].lower() in fact.lower() for fact in kept):
+    elif row["must_contain"]:
+        if not any(row["must_contain"].lower() in fact.lower() for fact in kept):
             return f"no fact contains '{row['must_contain'].lower()}'"
-    if row['must_not_contain']:
-        if any(row['must_not_contain'].lower() in fact.lower() for fact in kept):
+    if row["must_not_contain"]:
+        if any(row["must_not_contain"].lower() in fact.lower() for fact in kept):
             return f"a fact contains '{row['must_not_contain'].lower()}'"
     return ""
+
 
 def run_eval(rows):
     results = []
     for row in rows:
-        learner_id = row['learner_id']
-        name = learners[learner_id]['name']
-        existing = row['existing']
-        message = row['message']
-        config = {"tags":["quizmate", "eval", "memory"], "metadata": {"row_id": row['id'], "group": row['group']}}
-        decision = extract_memories(name, existing, message, config = config)
+        learner_id = row["learner_id"]
+        name = learners[learner_id]["name"]
+        existing = row["existing"]
+        message = row["message"]
+        config = {
+            "tags": ["quizmate", "eval", "memory"],
+            "metadata": {"row_id": row["id"], "group": row["group"]},
+        }
+        decision = extract_memories(name, existing, message, config=config)
         kept = kept_facts(decision)
         reason = score_row(row, kept)
-        record = {"id": row['id'], "group": row['group'], "message": message, "kept": kept, "reason": reason}
+        record = {
+            "id": row["id"],
+            "group": row["group"],
+            "message": message,
+            "kept": kept,
+            "reason": reason,
+        }
         results.append(record)
     return results
+
 
 def save_results(results, path):
     with open(path, "w", encoding="utf-8") as f:
@@ -65,20 +79,21 @@ def save_results(results, path):
             json_line = json.dumps(result, ensure_ascii=False)
             f.write(json_line + "\n")
 
+
 def print_report(results):
     total = len(results)
-    passes = len([result for result in results if not result['reason']])
+    passes = len([result for result in results if not result["reason"]])
     print(f"total: {passes}/{total}")
-    group_tally = defaultdict(lambda:{"total":0, "passed":0})
+    group_tally = defaultdict(lambda: {"total": 0, "passed": 0})
     for result in results:
-        group = result['group']
-        reason = result['reason']
-        group_tally[group]['total'] += 1
+        group = result["group"]
+        reason = result["reason"]
+        group_tally[group]["total"] += 1
         if not reason:
-            group_tally[group]['passed'] += 1
+            group_tally[group]["passed"] += 1
     for group_name, stats in group_tally.items():
         print(f"     {group_name:<14} {stats['passed']}/{stats['total']}")
-    failures = [result for result in results if result['reason']]
+    failures = [result for result in results if result["reason"]]
     if not failures:
         print("no failures")
     else:
@@ -89,13 +104,17 @@ def print_report(results):
             print(f"kept:    {failure['kept']}")
             print()
 
+
 if __name__ == "__main__":
     print("--- rows (free) ---")
     rows = load_rows(ROWS_PATH)
     ids = [row["id"] for row in rows]
     print("ok  " if len(rows) == 20 else "FAIL", "rows loaded:", len(rows))
     print("ok  " if len(set(ids)) == len(ids) else "FAIL", "ids are unique")
-    print("ok  " if sum(row["expect_write"] for row in rows) == 11 else "FAIL", "11 write rows, 9 no-write rows")
+    print(
+        "ok  " if sum(row["expect_write"] for row in rows) == 11 else "FAIL",
+        "11 write rows, 9 no-write rows",
+    )
 
     if len(sys.argv) > 1 and sys.argv[1] == "run":
         print("\n--- eval: 20 rows (20 model calls) ---")
@@ -110,6 +129,6 @@ if __name__ == "__main__":
         results = load_rows(RESULTS_PATH)
         for result in results:
             row = rows_by_id[result["id"]]
-            result['group'] = row['group']
+            result["group"] = row["group"]
             result["reason"] = score_row(row, result["kept"])
         print_report(results)

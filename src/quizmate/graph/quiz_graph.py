@@ -20,14 +20,33 @@ shuffle_rng = random.Random()
 
 
 class Question(BaseModel):
-    question: str = Field(..., description="The question, written so it can be answered using only the note. Ask about one idea from the note, in one sentence.")
-    options: list[str] = Field(..., description="Exactly 4 answer choices, as plain text with no letters or numbers in front. Exactly one is correct according to the note; the other three are plausible but clearly wrong according to the note.", min_length=4, max_length=4)
-    answer: Literal["A", "B", "C", "D"] = Field(..., description="The letter of the correct option: 'A' for the first option, 'B' for the second, 'C' for the third, 'D' for the fourth.")
-    explanation: str = Field(..., description="One sentence saying why the correct option is right, taken from or closely following the note's wording.")
+    question: str = Field(
+        ...,
+        description="The question, written so it can be answered using only the note. Ask about one idea from the note, in one sentence.",
+    )
+    options: list[str] = Field(
+        ...,
+        description="Exactly 4 answer choices, as plain text with no letters or numbers in front. Exactly one is correct according to the note; the other three are plausible but clearly wrong according to the note.",
+        min_length=4,
+        max_length=4,
+    )
+    answer: Literal["A", "B", "C", "D"] = Field(
+        ...,
+        description="The letter of the correct option: 'A' for the first option, 'B' for the second, 'C' for the third, 'D' for the fourth.",
+    )
+    explanation: str = Field(
+        ...,
+        description="One sentence saying why the correct option is right, taken from or closely following the note's wording.",
+    )
 
 
 class Quiz(BaseModel):
-    questions: list[Question] = Field(..., description="Exactly 3 multiple-choice questions about the note, each on a different idea.", min_length=3, max_length=3)
+    questions: list[Question] = Field(
+        ...,
+        description="Exactly 3 multiple-choice questions about the note, each on a different idea.",
+        min_length=3,
+        max_length=3,
+    )
 
 
 structured_model = model.with_structured_output(Quiz)
@@ -96,13 +115,17 @@ def ask(state: QuizState):
     questions = state["questions"]
     current = state["current"]
     current_question = questions[current]
-    current_options = [f"{letter}. {option}" for letter, option in zip(LETTERS, current_question["options"])]
-    answer = interrupt({
-        "number": current + 1,
-        "total": len(questions),
-        "question": current_question["question"],
-        "options": current_options,
-    })
+    current_options = [
+        f"{letter}. {option}" for letter, option in zip(LETTERS, current_question["options"])
+    ]
+    answer = interrupt(
+        {
+            "number": current + 1,
+            "total": len(questions),
+            "question": current_question["question"],
+            "options": current_options,
+        }
+    )
     return {"last_answer": clean_answer(answer)}
 
 
@@ -132,7 +155,12 @@ def finish(state: QuizState):
             score += 1
         else:
             missed.append(answer)
-    quiz_result = {"topic": state["quiz_topic"], "score": score, "total": len(state["answers"]), "missed": missed}
+    quiz_result = {
+        "topic": state["quiz_topic"],
+        "score": score,
+        "total": len(state["answers"]),
+        "missed": missed,
+    }
     return {"quiz_result": quiz_result}
 
 
